@@ -1,0 +1,18 @@
+[theme]
+base = "light"
+primaryColor = "#0B2545"
+backgroundColor = "#F3F5F8"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#0B2545"
+
+[server]
+headless = true
+maxUploadSize = 50
+
+[client]
+# Visitors of the deployed app see a clean viewer toolbar (no developer "Deploy"/rerun options).
+toolbarMode = "viewer"
+showErrorDetails = false
+
+[browser]
+gatherUsageStats = false
