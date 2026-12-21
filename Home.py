@@ -82,3 +82,5 @@ with tab2:
 with tab3:
     st.markdown(open(C.ROOT / "docs" / "METHODOLOGY.md", encoding="utf-8").read()
                 if (C.ROOT / "docs" / "METHODOLOGY.md").exists() else "Methodology document not found.")
+
+ui.release_memory()
