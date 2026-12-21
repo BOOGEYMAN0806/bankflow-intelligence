@@ -1,0 +1,82 @@
+{
+  "name": "Documented reference process \u2014 consumer loan application (application lifecycle)",
+  "level": "application",
+  "version": "1.0",
+  "source": "Derived from the BPI Challenge 2017 process description (application states A_*) published with the dataset and the BPIC 2017 call. It encodes the intended lifecycle: create -> (optional online submission) -> concept -> accepted -> complete -> validation (with re-validation after an incomplete file) -> one final decision. Reviewed against domain logic, NOT fitted to the data.",
+  "process_tree": "->( 'A_Create Application', X( tau, 'A_Submitted' ), 'A_Concept', 'A_Accepted', X( ->( 'A_Complete', X( ->( *( 'A_Validating', 'A_Incomplete' ), X( 'A_Pending', 'A_Denied', 'A_Cancelled' ) ), X( 'A_Denied', 'A_Cancelled' ) ) ), X( 'A_Denied', 'A_Cancelled' ) ) )",
+  "permitted_variations": [
+    {
+      "name": "Application not submitted online (A_Submitted skipped)",
+      "rationale": "Applications created by bank staff do not pass through the online submission state."
+    },
+    {
+      "name": "Early denial or cancellation before completion",
+      "rationale": "The bank may decline, or the customer may withdraw, at any point after acceptance."
+    },
+    {
+      "name": "Cancellation after offers without validation",
+      "rationale": "Customer does not return the signed offer; the application is cancelled."
+    },
+    {
+      "name": "Re-validation loop (A_Validating -> A_Incomplete -> A_Validating ...)",
+      "rationale": "Missing documents are requested and the file is validated again; designed behaviour, but a rework cost."
+    }
+  ],
+  "deviation_rules": [
+    {
+      "move": "model",
+      "activity": "A_Validating",
+      "category": "Potential control concern",
+      "note": "A decision state was reached where the reference requires validation. Review whether approval occurred without document validation."
+    },
+    {
+      "move": "log",
+      "activity": "A_Pending",
+      "category": "Potential control concern",
+      "note": "Approval recorded at a point the reference model does not allow (e.g. a second approval or approval without validation)."
+    },
+    {
+      "move": "log",
+      "activity": "A_Incomplete",
+      "category": "Operational deviation",
+      "note": "Case decided directly after an incomplete-file state without a new A_Validating state change (undocumented practice \u2014 process-owner review), or ended while incomplete."
+    },
+    {
+      "move": "log",
+      "activity": "A_Validating",
+      "category": "Operational deviation",
+      "note": "Validation outside the expected position."
+    },
+    {
+      "move": "log",
+      "activity": "A_Denied",
+      "category": "Operational deviation",
+      "note": "Additional or out-of-sequence denial event."
+    },
+    {
+      "move": "log",
+      "activity": "A_Cancelled",
+      "category": "Operational deviation",
+      "note": "Additional or out-of-sequence cancellation event."
+    },
+    {
+      "move": "model",
+      "activity": "*",
+      "category": "Operational deviation",
+      "note": "Expected activity missing."
+    },
+    {
+      "move": "log",
+      "activity": "*",
+      "category": "Operational deviation",
+      "note": "Unexpected activity."
+    }
+  ],
+  "alternative_models": [
+    {
+      "name": "v1.1 \u2014 revised after data review (approval may follow resolution of an incomplete file)",
+      "process_tree": "->( 'A_Create Application', X( tau, 'A_Submitted' ), 'A_Concept', 'A_Accepted', X( ->( 'A_Complete', X( ->( *( 'A_Validating', 'A_Incomplete' ), X( tau, 'A_Incomplete' ), X( 'A_Pending', 'A_Denied', 'A_Cancelled' ) ), X( 'A_Denied', 'A_Cancelled' ) ) ), X( 'A_Denied', 'A_Cancelled' ) ) )",
+      "change_rationale": "The data show a frequent pathway A_Validating -> A_Incomplete -> outcome: the missing documents are handled inside the 'W_Call incomplete files' work item and the case is decided without a new A_Validating state change. v1.1 accepts this as a permitted variation. Whether this is acceptable practice is a process-owner decision; the control check C3 keeps these cases visible for review."
+    }
+  ]
+}
