@@ -1,0 +1,90 @@
+{
+  "kpis": {
+    "applications": 31509,
+    "events": 1202267,
+    "offers": 42995,
+    "closed_applications": 31411,
+    "open_applications": 98,
+    "approved": 17228,
+    "denied": 3752,
+    "cancelled": 10431,
+    "mean_cycle_days": 21.84798557409117,
+    "median_cycle_days": 19.067681747685185,
+    "p90_cycle_days": 34.98701479166667,
+    "events_per_case": 38.15630454790695,
+    "offers_per_case": 1.3645307689866388,
+    "approval_rate": 0.5484702811117125,
+    "cancellation_rate": 0.3320811180796536,
+    "denial_rate": 0.11944860080863391
+  },
+  "rework": {
+    "cases": 31509,
+    "cases_with_rework": 15069,
+    "rework_rate": 0.47824431114919547,
+    "avg_rework_occurrences_per_affected_case": 5.3251708806158335,
+    "cases_with_incomplete_file": 15003,
+    "incomplete_rate": 0.47614967152242216,
+    "cases_with_multiple_offers": 8559,
+    "multiple_offer_rate": 0.27163667523564694
+  },
+  "touch_ratio_median": 0.0010825121068451901,
+  "cancel_29_32_share": 0.8581030619865572,
+  "variants": {
+    "application": {
+      "variants_for_50pct": 5,
+      "variants_for_80pct": 11,
+      "variants_for_90pct": 17,
+      "singleton_variants": 22,
+      "total_variants": 102
+    },
+    "application_offer": {
+      "variants_for_50pct": 8,
+      "variants_for_80pct": 65,
+      "variants_for_90pct": 313,
+      "singleton_variants": 1835,
+      "total_variants": 2630
+    },
+    "full": {
+      "variants_for_50pct": 13,
+      "variants_for_80pct": 134,
+      "variants_for_90pct": 628,
+      "singleton_variants": 2401,
+      "total_variants": 3392
+    }
+  },
+  "conformance": {
+    "v1.0 \u2014 documented reference": {
+      "cases": 31509,
+      "variants": 102,
+      "fitting_cases": 25335,
+      "fitting_case_share": 0.8040559840045701,
+      "open_cases_not_assessable": 98,
+      "log_fitness_token_replay": 0.9708704175186949,
+      "log_fitness_alignments": 0.9844413041685462,
+      "precision_token_replay": 0.9990937615715928
+    },
+    "v1.1 \u2014 revised after data review (approval may follow resolution of an incomplete file)": {
+      "cases": 31509,
+      "variants": 102,
+      "fitting_cases": 31400,
+      "fitting_case_share": 0.9965406709194199,
+      "open_cases_not_assessable": 98,
+      "log_fitness_token_replay": 0.9708712653979685,
+      "log_fitness_alignments": 0.9996715989296905,
+      "precision_token_replay": 0.9990937615715928
+    }
+  },
+  "prediction": {
+    "threshold_days": 31.574548935185184,
+    "best_model": "Gradient Boosting",
+    "roc_auc": 0.7678535273491648
+  },
+  "simulation_observed": {
+    "applications": 7246,
+    "median_cycle_days": 18.92513101273148,
+    "p90_cycle_days": 36.57771226851852,
+    "mean_cycle_days": 22.142593128638666,
+    "approval_rate": 0.5550648633728954,
+    "rework_cases_share": 0.4729505934308584
+  }
+}
