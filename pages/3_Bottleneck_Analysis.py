@@ -135,3 +135,5 @@ with tab5:
     ui.table(top[["label", "cases", "pct_cases", "median_cycle_days", "p90_cycle_days", "variant"]]
                  .style.format({"pct_cases": "{:.1%}", "median_cycle_days": "{:.1f}", "p90_cycle_days": "{:.1f}"}),
                  hide_index=True, use_container_width=True)
+
+ui.release_memory()

@@ -21,7 +21,7 @@ use_sim = c1.checkbox("Include simulation evidence (≈10–20 s)", True)
 use_pred = c2.checkbox("Include predictive-model evidence (≈20–40 s)", False)
 
 
-@st.cache_data(show_spinner="Assembling findings…", max_entries=8)
+@st.cache_data(show_spinner="Assembling findings…", max_entries=4, ttl=ui.CACHE_TTL)
 def findings(path, f, use_sim, use_pred):
     dd = ui.filtered(path, f)
     rw = ui.a_rework(path, f)
@@ -95,3 +95,5 @@ for r in recs:
             st.markdown(f"**8. Priority** — {r.priority} (impact score {r.impact_score:.2f})")
 full = pd.DataFrame([r.as_row() for r in recs])
 ui.download_csv(full, "managerial_recommendations")
+
+ui.release_memory()

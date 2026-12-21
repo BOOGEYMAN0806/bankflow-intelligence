@@ -17,7 +17,7 @@ ui.note("⚠ <b>Simulated estimates.</b> Results below come from a model calibra
 st.write("")
 
 
-@st.cache_resource(show_spinner="Calibrating simulation from the event log…", max_entries=4)
+@st.cache_resource(show_spinner="Calibrating simulation from the event log…", max_entries=2, ttl=ui.CACHE_TTL)
 def calib(path, f, target_util):
     dd = ui.filtered(path, f)
     return S.calibrate(dd["events"], dd["workitems"], target_util)
@@ -76,7 +76,7 @@ with cD:
 sc = S.Scenario("Scenario", hold, cust, rwf, capf, procf, auto)
 
 
-@st.cache_data(show_spinner="Simulating…", max_entries=24)
+@st.cache_data(show_spinner="Simulating…", max_entries=12, ttl=ui.CACHE_TTL)
 def simulate(path, f, target_util, w0, weeks, reps, sc):
     c = calib(path, f, target_util)
     a = S.arrivals_from_cases(ui.filtered(path, f)["cases"], pd.Timestamp(w0, tz="UTC"),
@@ -185,3 +185,5 @@ with tab4:
         "Each application has its own random stream (common random numbers), so scenario differences reflect the levers, not noise.",
     ]:
         st.markdown(f"- {n}")
+
+ui.release_memory()

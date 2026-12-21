@@ -24,7 +24,7 @@ with c4:
                       format_func=lambda x: "Frequency" if x == "frequency" else "Median waiting time", horizontal=False)
 
 
-@st.cache_data(show_spinner="Discovering directly-follows graph…", max_entries=12)
+@st.cache_data(show_spinner="Discovering directly-follows graph…", max_entries=6, ttl=ui.CACHE_TTL)
 def get_dfg(path, f, level):
     return D.discover_dfg(view(ui.filtered(path, f)["events"], level))
 
@@ -50,7 +50,7 @@ with tab2:
                           format_func=lambda x: C.VIEW_LEVELS[x], key="im_level")
     noise = st.slider("Noise threshold", 0.0, 0.5, 0.2, 0.05)
 
-    @st.cache_resource(show_spinner="Running Inductive Miner…", max_entries=8)
+    @st.cache_resource(show_spinner="Running Inductive Miner…", max_entries=3, ttl=ui.CACHE_TTL)
     def mine(path, f, lvl, noise):
         return D.discover_inductive(view(ui.filtered(path, f)["events"], lvl), noise)
 
@@ -110,3 +110,5 @@ with tab4:
                   use_container_width=True)
     cc2.dataframe(dfg.end.rename("Applications").rename_axis("End activity").reset_index(), hide_index=True,
                   use_container_width=True)
+
+ui.release_memory()

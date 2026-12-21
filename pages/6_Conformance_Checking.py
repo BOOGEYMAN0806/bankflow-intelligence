@@ -34,7 +34,7 @@ except Exception as e:  # noqa: BLE001 — show parsing problems to the analyst
     st.stop()
 
 
-@st.cache_data(show_spinner="Running token replay and alignments…", max_entries=8)
+@st.cache_data(show_spinner="Running token replay and alignments…", max_entries=4, ttl=ui.CACHE_TTL)
 def run_check(path, f, tree_str):
     r = K.check(view(ui.filtered(path, f)["events"], "application"), tree_str)
     pn, pe = D.petri_to_graph(r["net"], r["im"], r["fm"])
@@ -96,3 +96,5 @@ with tab4:
     st.markdown("**Per-variant conformance** (deviating variants first)")
     ui.table(pvv.sort_values(["trace_fit", "cases"], ascending=[True, False]), hide_index=True, use_container_width=True, height=360)
     ui.download_csv(pvv, "conformance_per_variant")
+
+ui.release_memory()

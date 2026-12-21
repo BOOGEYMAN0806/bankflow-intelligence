@@ -95,3 +95,5 @@ ui.download_csv(t, f"kpis_by_{seg}")
 kt = __import__("pandas").DataFrame([{"metric": a, "value": b} for a, b in k.items()] +
                                     [{"metric": f"rework_{a}", "value": b} for a, b in rw.items()])
 ui.download_csv(kt, "kpi_table", "⬇ Download KPI table (CSV)")
+
+ui.release_memory()

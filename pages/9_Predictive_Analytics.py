@@ -21,7 +21,7 @@ train_share = c1.slider("Training share (chronological)", 0.5, 0.85, 0.7, 0.05)
 q = c2.slider("Delay threshold quantile", 0.5, 0.9, 0.75, 0.05)
 
 
-@st.cache_resource(show_spinner="Building features and training three models…", max_entries=6)
+@st.cache_resource(show_spinner="Building features and training three models…", max_entries=2, ttl=ui.CACHE_TTL)
 def fit(path, f, train_share, q):
     dd = ui.filtered(path, f)
     X = PR.build_dataset(dd["events"], dd["cases"], dd["offers"], dd["events"][C.TS].max())
@@ -71,3 +71,5 @@ fig.update_layout(height=460, yaxis=dict(autorange="reversed", title_text=""), x
 ui.show_fig(fig, "feature_importance")
 ui.note("Interpretation: importance shows statistical association within this dataset, not causation. "
         "This module is an <b>optional extension</b>; operational use would require prospective validation and drift monitoring.")
+
+ui.release_memory()

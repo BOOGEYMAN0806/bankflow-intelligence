@@ -101,3 +101,5 @@ with tab4:
     cid = st.selectbox("Inspect an application", top[C.CASE].head(200))
     ev = d["events"][(d["events"][C.CASE] == cid) & (d["events"][C.ORIGIN] != "Workflow")][[C.ACT, C.TS, C.RES, C.OFFER]]
     ui.table(ev, hide_index=True, use_container_width=True)
+
+ui.release_memory()

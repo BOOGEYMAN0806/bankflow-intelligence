@@ -78,3 +78,5 @@ st.markdown(
     f"{len(hv)} variants covering {fmt_pct(hv['pct_cases'].sum())} of applications — the priority for redesign.\n"
     f"- **High volume** variants that are fast represent the de-facto 'happy paths' worth standardising.\n"
     f"- The **long tail** ({fmt_num(cov['singleton_variants'])} unique paths) indicates exception handling rather than design.")
+
+ui.release_memory()
