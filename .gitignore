@@ -1,0 +1,19 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+
+# Raw event log: never committed (download it from 4TU, see README).
+data/raw/*
+
+# Full processed tables (~57 MB): not committed by default.
+# To deploy the full dataset, delete the next line, run `python -m src.pipeline`, and commit data/processed/.
+data/processed/*
+
+# The processed 3,000-application sample (~6 MB) IS committed, so a fresh clone or a
+# cloud deployment has data to show without running the pipeline.
+
+!data/**/.gitkeep
+.streamlit/secrets.toml
+.env
