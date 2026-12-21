@@ -123,7 +123,7 @@ Front-end delay: *A_Concept → A_Accepted* affects 100.0% of applications, with
 | v1.1 — revised after data review (approval may follow resolution of an incomplete file) | 99.7% | 1.000 | 0.999 | 98 |
 
 Alignment fitness is the primary (exact) measure. Token-replay fitness is shown in the dashboard but is heuristic for models with
-silent transitions and varies slightly between runs, so it is not reported here.
+silent transitions (it depends on which silent steps the replay fires), so it is not reported here.
 
 Most frequent deviations against the documented model (v1.0):
 

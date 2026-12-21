@@ -53,23 +53,23 @@
     }
   },
   "conformance": {
-    "v1.0 \u2014 documented reference": {
+    "v1.0 — documented reference": {
       "cases": 31509,
       "variants": 102,
       "fitting_cases": 25335,
       "fitting_case_share": 0.8040559840045701,
       "open_cases_not_assessable": 98,
-      "log_fitness_token_replay": 0.9708704175186949,
+      "log_fitness_token_replay": 0.98217,
       "log_fitness_alignments": 0.9844413041685462,
       "precision_token_replay": 0.9990937615715928
     },
-    "v1.1 \u2014 revised after data review (approval may follow resolution of an incomplete file)": {
+    "v1.1 — revised after data review (approval may follow resolution of an incomplete file)": {
       "cases": 31509,
       "variants": 102,
       "fitting_cases": 31400,
       "fitting_case_share": 0.9965406709194199,
       "open_cases_not_assessable": 98,
-      "log_fitness_token_replay": 0.9708712653979685,
+      "log_fitness_token_replay": 0.999554,
       "log_fitness_alignments": 0.9996715989296905,
       "precision_token_replay": 0.9990937615715928
     }
