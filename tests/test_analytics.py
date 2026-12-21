@@ -135,3 +135,37 @@ def test_calibration_handles_branch_never_observed(tables):
     assert len(cal.c1_noreturn_h) >= 1
     reps, _ = S.run_scenario(cal, S.PRESETS["Baseline"], np.array([0.0, 5.0, 10.0]), replications=2)
     assert len(reps) == 2
+
+
+def test_conformance_is_identical_across_processes():
+    """PM4Py iterates sets of places/transitions hashed by memory address; src.pm4py_setup makes the order
+    stable. Run the check in fresh interpreters with different hash seeds and require identical results."""
+    import os
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    if not (root / "data" / "sample" / "events.parquet").exists():
+        import pytest
+        pytest.skip("sample data not present")
+    code = (
+        "import hashlib, pandas as pd\n"
+        "from src import conformance as K\n"
+        "from src.preprocessing import view\n"
+        "ev = pd.read_parquet('data/sample/events.parquet')\n"
+        "ev = ev[ev['case_id'].isin(ev['case_id'].drop_duplicates().head(600))]\n"
+        "tree = list(K.model_options(K.load_reference()).values())[0]\n"
+        "r = K.check(view(ev), tree)\n"
+        "pv = r['per_variant'].sort_values('rep_case').round(9).to_csv(index=False)\n"
+        "dv = r['deviations'].sort_values(['rep_case', 'move', 'activity']).to_csv(index=False)\n"
+        "print(hashlib.md5((pv + dv + repr(sorted(r['summary'].items()))).encode()).hexdigest())\n"
+    )
+    outs = set()
+    for seed in ("0", "1", "2"):
+        env = dict(os.environ, PYTHONHASHSEED=seed)
+        res = subprocess.run([sys.executable, "-c", code], cwd=root, env=env, capture_output=True, text=True,
+                             timeout=300)
+        assert res.returncode == 0, res.stderr[-2000:]
+        outs.add(res.stdout.strip().splitlines()[-1])
+    assert len(outs) == 1, outs
