@@ -132,7 +132,7 @@ def train_and_evaluate(X: pd.DataFrame, train_share: float = 0.7, threshold_quan
     models = {
         "Logistic Regression": Pipeline([("pre", pre_lin), ("m", LogisticRegression(max_iter=2000, class_weight="balanced"))]),
         "Random Forest": Pipeline([("pre", pre_tree), ("m", RandomForestClassifier(n_estimators=300, min_samples_leaf=5,
-                                                                                    class_weight="balanced", n_jobs=-1,
+                                                                                    class_weight="balanced", n_jobs=1,
                                                                                     random_state=random_state))]),
         "Gradient Boosting": Pipeline([("pre", pre_tree), ("m", HistGradientBoostingClassifier(
             max_iter=300, learning_rate=0.05, class_weight="balanced", random_state=random_state))]),
@@ -163,7 +163,7 @@ def train_and_evaluate(X: pd.DataFrame, train_share: float = 0.7, threshold_quan
     best = metrics.dropna(subset=["roc_auc"]).iloc[:-1].sort_values("roc_auc", ascending=False).iloc[0]["model"]
     sub = test.sample(n=min(4000, len(test)), random_state=random_state)
     pi = permutation_importance(fitted[best], sub[feats], sub["label"].astype(int), n_repeats=5,
-                                random_state=random_state, scoring="roc_auc", n_jobs=-1)
+                                random_state=random_state, scoring="roc_auc", n_jobs=1)
     imp = pd.DataFrame({"feature": feats, "importance": pi.importances_mean, "std": pi.importances_std}) \
         .sort_values("importance", ascending=False)
     imp["model"] = best

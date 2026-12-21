@@ -17,6 +17,21 @@ from src.filters import CaseFilter, filter_cases, restrict
 from src.preprocessing import view
 from src.visuals import fmt_num, fmt_pct
 
+# Cached results expire after an hour and the number kept per analysis is small, so a long-running public
+# server holds a bounded amount of memory however many filter combinations visitors try.
+CACHE_TTL = 3600
+
+
+def release_memory() -> None:
+    """Return freed memory to the operating system after a heavy computation (Linux/glibc only)."""
+    import gc
+    gc.collect()
+    try:
+        import ctypes
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except (OSError, AttributeError):
+        pass
+
 TABLES = ("events", "cases", "offers", "workitems", "segments")
 
 CSS = f"""
@@ -95,6 +110,12 @@ def load_tables(path: str) -> dict:
     t["cases"][C.CASE] = t["cases"][C.CASE].astype(str)
     if C.ACT in t["events"]:
         t["events"][C.ACT] = t["events"][C.ACT].astype(str)
+    for name in TABLES:  # Arrow-backed strings: same values and semantics, about a third of the memory
+        df = t[name]
+        for col in df.columns:
+            if isinstance(df[col].dtype, pd.StringDtype) or df[col].dtype == object and df[col].map(
+                    lambda v: v is None or isinstance(v, str)).all():
+                df[col] = df[col].astype("string[pyarrow]")
     t["dq"] = json.loads((p / "data_quality.json").read_text())
     t["meta"] = json.loads((p / "metadata.json").read_text())
     return t
@@ -160,7 +181,7 @@ def sidebar_filters() -> CaseFilter:
     return f
 
 
-@st.cache_resource(show_spinner="Applying filters…", max_entries=6)
+@st.cache_resource(show_spinner="Applying filters…", max_entries=3, ttl=CACHE_TTL)
 def filtered(path: str, f: CaseFilter) -> dict:
     t = load_tables(path)
     cases = filter_cases(t["cases"], f)
@@ -185,37 +206,37 @@ def get_data() -> tuple[str, CaseFilter, dict]:
 # ---------------------------------------------------------------------------
 # Cached analyses (keyed by data source + filter + parameters)
 # ---------------------------------------------------------------------------
-@st.cache_data(show_spinner="Computing KPIs…", max_entries=16)
+@st.cache_data(show_spinner="Computing KPIs…", max_entries=6, ttl=CACHE_TTL)
 def a_kpis(path, f):
     d = filtered(path, f)
     return K.headline_kpis(d["cases"], d["events"], d["offers"])
 
 
-@st.cache_data(show_spinner="Computing transitions…", max_entries=16)
+@st.cache_data(show_spinner="Computing transitions…", max_entries=6, ttl=CACHE_TTL)
 def a_transitions(path, f, level):
     d = filtered(path, f)
     return P.transitions(view(d["events"], level))
 
 
-@st.cache_data(show_spinner="Ranking bottlenecks…", max_entries=16)
+@st.cache_data(show_spinner="Ranking bottlenecks…", max_entries=6, ttl=CACHE_TTL)
 def a_bottlenecks(path, f, level, min_freq):
     d = filtered(path, f)
     return P.rank_bottlenecks(a_transitions(path, f, level), len(d["cases"]), min_freq)
 
 
-@st.cache_data(show_spinner="Analysing work items…", max_entries=16)
+@st.cache_data(show_spinner="Analysing work items…", max_entries=6, ttl=CACHE_TTL)
 def a_workitem_perf(path, f):
     d = filtered(path, f)
     return P.workitem_performance(d["workitems"], len(d["cases"]))
 
 
-@st.cache_data(show_spinner="Analysing time composition…", max_entries=16)
+@st.cache_data(show_spinner="Analysing time composition…", max_entries=6, ttl=CACHE_TTL)
 def a_composition(path, f):
     d = filtered(path, f)
     return P.case_time_composition(d["cases"], d["workitems"])
 
 
-@st.cache_data(show_spinner="Detecting repetitions…", max_entries=16)
+@st.cache_data(show_spinner="Detecting repetitions…", max_entries=6, ttl=CACHE_TTL)
 def a_rework(path, f):
     d = filtered(path, f)
     counts = R.occurrence_counts(d["events"], d["workitems"])
@@ -224,13 +245,13 @@ def a_rework(path, f):
             "summary": R.repetition_summary(counts, len(d["cases"])), "impact": R.rework_time_impact(crw)}
 
 
-@st.cache_data(show_spinner="Discovering variants…", max_entries=16)
+@st.cache_data(show_spinner="Discovering variants…", max_entries=6, ttl=CACHE_TTL)
 def a_variants(path, f, level, collapse):
     d = filtered(path, f)
     return V.variant_table(view(d["events"], level), d["cases"], collapse)
 
 
-@st.cache_data(show_spinner="Counting hand-offs…", max_entries=8)
+@st.cache_data(show_spinner="Counting hand-offs…", max_entries=6, ttl=CACHE_TTL)
 def a_handoffs(path, f):
     d = filtered(path, f)
     return P.handoffs(d["events"])

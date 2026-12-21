@@ -39,10 +39,11 @@ def model_options(ref: dict | None = None) -> dict[str, str]:
 
 
 def build_model(tree_string: str):
-    import pm4py
+    from src.pm4py_setup import convert_tree, ensure
+    pm4py = ensure()
 
     tree = pm4py.parse_process_tree(tree_string)
-    net, im, fm = pm4py.convert_to_petri_net(tree)
+    net, im, fm = convert_tree(tree)
     return tree, net, im, fm
 
 
@@ -64,7 +65,8 @@ def variant_log(view_events: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
 
 
 def check(view_events: pd.DataFrame, tree_string: str, rules: list[dict] | None = None) -> dict:
-    import pm4py
+    from src.pm4py_setup import convert_tree, ensure
+    pm4py = ensure()
 
     tree, net, im, fm = build_model(tree_string)
     rep_events, weights = variant_log(view_events)
@@ -85,8 +87,12 @@ def check(view_events: pd.DataFrame, tree_string: str, rules: list[dict] | None 
         n = rep_to_w[cid]
         # 'trace_fit' is taken from the optimal alignment (no log/model moves on visible activities);
         # token-replay's own flag can misreport traces that need silent transitions.
+        # PM4Py's token replay fires silent transitions heuristically, in an order that depends on Python's hash
+        # seed, so a trace the optimal alignment proves to fit can come back with token fitness < 1 on some runs.
+        # A perfectly aligned trace is replayable, so its token-replay fitness is 1 by definition.
+        tok = 1.0 if a["fitness"] >= 1.0 - 1e-12 else t["trace_fitness"]
         rows.append({"rep_case": cid, "cases": n, "tbr_trace_fit": bool(t["trace_is_fit"]),
-                     "token_fitness": t["trace_fitness"], "align_fitness": a["fitness"], "align_cost": a["cost"]})
+                     "token_fitness": tok, "align_fitness": a["fitness"], "align_cost": a["cost"]})
         for (log_mv, model_mv) in a["alignment"]:
             if log_mv == model_mv:
                 continue
@@ -108,6 +114,11 @@ def check(view_events: pd.DataFrame, tree_string: str, rules: list[dict] | None 
         m = devs["rep_case"].isin(open_reps) & (devs["move"] == "model")
         devs.loc[m, "category"] = OPEN_CATEGORY
         devs.loc[m, "note"] = "Application still open at extraction: the remaining steps have not happened yet (not a deviation)."
+        # For an open case every outcome (approve, deny, cancel) completes the model at equal cost, so the optimal
+        # alignment names one of them arbitrarily (it depends on PM4Py's internal set order). Report the outcome
+        # generically so the table is the same on every run.
+        mo = m & devs["activity"].isin(C.OUTCOME_ACTIVITIES)
+        devs.loc[mo, "activity"] = "Outcome (not reached yet)"
 
     total = per_variant["cases"].sum()
     fit_cases = per_variant.loc[per_variant["trace_fit"], "cases"].sum()

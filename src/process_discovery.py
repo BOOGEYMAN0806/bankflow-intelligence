@@ -75,13 +75,14 @@ def _pm4py_df(view_events: pd.DataFrame) -> pd.DataFrame:
 
 def discover_inductive(view_events: pd.DataFrame, noise_threshold: float = 0.2):
     """Inductive Miner (infrequent variant when noise_threshold > 0). Returns (tree, net, im, fm)."""
-    import pm4py
+    from src.pm4py_setup import convert_tree, ensure
+    pm4py = ensure()
 
     df = _pm4py_df(view_events)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         tree = pm4py.discover_process_tree_inductive(df, noise_threshold=noise_threshold)
-        net, im, fm = pm4py.convert_to_petri_net(tree)
+        net, im, fm = convert_tree(tree)
     return tree, net, im, fm
 
 
@@ -101,7 +102,8 @@ def petri_to_graph(net, im, fm) -> tuple[pd.DataFrame, pd.DataFrame]:
 
 
 def export_pnml(net, im, fm) -> bytes:
-    import pm4py
+    from src.pm4py_setup import convert_tree, ensure
+    pm4py = ensure()
 
     with tempfile.TemporaryDirectory() as d:
         p = Path(d) / "model.pnml"
@@ -110,7 +112,8 @@ def export_pnml(net, im, fm) -> bytes:
 
 
 def export_ptml(tree) -> bytes:
-    import pm4py
+    from src.pm4py_setup import convert_tree, ensure
+    pm4py = ensure()
 
     with tempfile.TemporaryDirectory() as d:
         p = Path(d) / "model.ptml"

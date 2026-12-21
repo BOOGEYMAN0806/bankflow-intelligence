@@ -313,7 +313,7 @@ Front-end delay: *A_Concept → A_Accepted* affects {fmt_pct(t_cc['case_reach'])
                 for n, c in out["conformance"].items()) + f"""
 
 Alignment fitness is the primary (exact) measure. Token-replay fitness is shown in the dashboard but is heuristic for models with
-silent transitions and varies slightly between runs, so it is not reported here.
+silent transitions (it depends on which silent steps the replay fires), so it is not reported here.
 
 Most frequent deviations against the documented model (v1.0):
 

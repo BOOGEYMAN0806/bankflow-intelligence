@@ -44,7 +44,8 @@ def read_raw_log(path: str | Path) -> pd.DataFrame:
         raise FileNotFoundError(f"Event log not found: {path}")
     name = path.name.lower()
     if name.endswith(".xes") or name.endswith(".xes.gz"):
-        import pm4py  # imported lazily: heavy import
+        from src.pm4py_setup import ensure  # imported lazily: heavy import
+        pm4py = ensure()
 
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
