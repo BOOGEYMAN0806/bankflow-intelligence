@@ -6,12 +6,18 @@ dataset (31,509 applications) is built locally from the raw log and is not commi
 
 | Option | Data shown | Memory needed | Best for |
 |---|---|---|---|
-| A. Run locally | Sample, or full after running the pipeline | ~0.3 GB (sample) · ~1.5 GB (full) | Development, presenting from your laptop |
-| B. Streamlit Community Cloud | Sample | ~0.3 GB | A free public link for a demo or class |
+| A. Run locally | Sample, or full after running the pipeline | ~0.45 GB (sample) · ~1.5 GB (full) | Development, presenting from your laptop |
+| B. Streamlit Community Cloud | Sample | ~0.45 GB | A free public link for a demo or class |
 | C. Docker on a server | Sample, or full (mounted or baked in) | ≥ 2 GB for full data | A permanent deployment with the full dataset |
 
-Measured on this project: the sample server peaked at about 0.2 GB after every page was used, including the
-simulation and model training. A pass over all full-data analyses peaked at about 1.4 GB.
+Measured on this project: the sample server peaks at about 0.43 GB after every page has been used, including the
+simulation and model training, and stays there (about 0.42 GB after 90 different filter combinations). Most of it
+is the libraries themselves (pandas, scikit-learn, PM4Py). A pass over all full-data analyses peaked at about 1.4 GB.
+
+Memory is kept bounded on purpose: cached results expire after an hour and only a few are kept per analysis
+(`CACHE_TTL` in `src/ui.py`), text columns are stored in compact Arrow format, model training runs in a single
+process (`n_jobs=1`; parallel workers would each copy the data), and every page hands freed memory back to the
+operating system when it finishes.
 
 Every page labels the sample clearly ("Development sample: results are NOT final findings"). The final findings are
 in `reports/`, computed on the full dataset.
@@ -57,6 +63,11 @@ After that, the sidebar's **Dataset** selector offers both "Full dataset" and "D
    `*.streamlit.app` URL.
 
 Updates: push to `main` and the app redeploys automatically.
+
+**Live deployment:** https://bankflow-intelligence.streamlit.app (repository `BOOGEYMAN0806/bankflow-intelligence`,
+branch `main`, main file `Home.py`, Python 3.11). Each commit to `main` redeploys it automatically.
+If the app ever shows "This app has gone over its resource limits", open it while signed in, click **Manage app**
+(bottom right) → **⋮** → **Reboot app**.
 
 **Full data on Community Cloud is not recommended.** The full tables (about 57 MB) fit in GitHub, but the analyses
 peak at about 1.4 GB of memory, which is above what the free tier reliably provides. Use option C for the full dataset.
